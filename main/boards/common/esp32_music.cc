@@ -330,7 +330,7 @@ bool Esp32Music::Download(const std::string &song_name, const std::string &artis
     current_song_name_ = song_name;
 
     // 第一步：请求stream_pcm接口获取音频信息
-    std::string base_url = "http://110.42.59.54:2233";
+    std::string base_url = "http://music.xiaozhi.local:2233";     
     std::string full_url = base_url + "/stream_pcm?song=" + url_encode(song_name) + "&artist=" + url_encode(artist_name);
 
     ESP_LOGI(TAG, "Request URL: %s", full_url.c_str());
