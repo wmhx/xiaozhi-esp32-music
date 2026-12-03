@@ -1,0 +1,45 @@
+name: Build Local Music Firmware
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: espressif/idf:release-v5.4
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select bread-compact-wifi-lcd board
+        run: |
+          echo "" >> sdkconfig.defaults
+          echo "# Local music build" >> sdkconfig.defaults
+          echo "CONFIG_BOARD_TYPE_BREAD_COMPACT_WIFI_LCD=y" >> sdkconfig.defaults
+
+      - name: Build firmware
+        shell: bash
+        run: |
+          source "$IDF_PATH/export.sh"
+          idf.py set-target esp32s3
+          idf.py build
+
+      - name: Merge binary
+        shell: bash
+        run: |
+          source "$IDF_PATH/export.sh"
+          python -m esptool --chip esp32s3 merge_bin -o merged-binary.bin \
+            0x0 build/bootloader/bootloader.bin \
+            0x8000 build/partition_table/partition-table.bin \
+            0xd000 build/ota_data_initial.bin \
+            0x100000 build/xiaozhi.bin
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: xiaozhi-local-music
+          path: |
+            merged-binary.bin
+            build/xiaozhi.bin
+          if-no-files-found: error
